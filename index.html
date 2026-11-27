@@ -28,72 +28,99 @@ const DATA = {
   topic: "A Change-to-Compliance Mapping Method for Continuous NIS2 Compliance in Latvian Organizations",
   researchQuestion: "How can changes in an organization's information systems and operating environment be systematically mapped to the NIS2 requirements, processes and evidence they affect, so that compliance is maintained continuously rather than re-assessed periodically?",
 
+  consensus: { question: "Does mapping changes in information systems and the operating environment to specific regulatory requirements (e.g., NIS2) improve continuous cybersecurity compliance compared to periodic audits or self-assessments?", yes: 100, possibly: 0, mixed: 0, no: 0 },
+
   search: {
-    databaseChoice: "SearchSmart (Computer Science + Business & Economics, Boolean operators) shows Scopus and Web of Science with the strongest Boolean support, but both require campus/VPN access. OpenAlex was used (Option B, working from home): it is free, indexes Scopus/WoS-level journals plus regional and open-access venues where NIS2 research is concentrated, and exports RIS directly.",
+    databaseChoice: "Databases were compared in SearchSmart (subjects: Computer Science + Business, Management and Accounting). Subscription databases such as Scopus and Web of Science require campus/VPN access, so OpenAlex was used (Option B, working from home): it is free, has very broad multidisciplinary coverage including open-access and regional venues where NIS2 research is concentrated, and exports RIS directly. Limitation: OpenAlex has weaker Boolean support, so simplified keyword searches with filters were used; the full Boolean string is documented for replication in Scopus/WoS.",
     booleanQuery: '("NIS2" OR "NIS 2" OR "Directive (EU) 2022/2555") AND ("compliance" OR "conformity" OR "self-assessment") AND ("change management" OR "change impact" OR "continuous compliance" OR "mapping" OR "framework")',
-    openAlexQuery: "NIS2 compliance framework mapping",
-    filters: "Open Access: Yes · Type: article · Year: 2023–2026",
-    exportDate: "TODO: e.g. 2026-11-28"
+    openAlexQuery: 'Search 1: "NIS2 compliance framework mapping" (21 records) · Search 2: "NIS2 compliance" (166 records)',
+    filters: "Open Access: Yes · Type: article",
+    exportDate: "2026-11-27"
   },
 
-  // PRISMA counts — exact numbers from YOUR run (use null until known)
   prisma: {
-    identified: null,      // records in openalex.ris
-    afterDedup: null,      // unique records after Zotero Merge
-    screened: null,        // records screened in Elicit
-    fullText: null         // full-text PDFs analysed in NotebookLM
+    identified: 187,   // 21 + 166 OpenAlex records
+    afterDedup: 166,   // 21 duplicates merged in Zotero
+    screened: 101,     // eligible after exclusion criteria
+    fullText: 7        // full texts analysed in NotebookLM
   },
+  exclusions: [
+    ["Duplicates (Zotero merge)", 21],
+    ["Not peer-reviewed (Zenodo preprints, reports, deliverables)", 53],
+    ["Not in English", 10],
+    ["No DOI (not verifiable)", 2],
+    ["Title/abstract not on requirement-to-control/evidence mapping or continuous compliance", 94]
+  ],
 
-  // 5–7 papers. Title/authors/year/venue/DOI below are verified OpenAlex records.
-  // Keep only those that are in your Zotero collection; fill sample/method/finding from Elicit.
+  methodNotes: [
+    "Elicit structured extraction (custom columns) is a Pro-only feature and was skipped as instructed by the lecturer; the 7-paper comparison matrix was extracted from full texts in NotebookLM (Prompt 7.1).",
+    "ResearchRabbit citation-network expansion (Similar/Later Work) is a paid feature and was skipped as instructed by the lecturer."
+  ],
+
   papers: [
     { title:"Guiding cybersecurity compliance: An ontology for the NIS 2 directive",
-      authors:"Castiglione, G., Santamaria, D. F., Bella, G., Brisindi, L., & Puccia, G.", year:2025,
-      venue:"Computers & Security", method:"TODO", sample:"TODO", finding:"TODO",
+      authors:"Castiglione, G., Santamaria, D., Bella, G., Brisindi, L., & Puccia, G.", year:2025, venue:"Computers & Security",
+      method:"Ontology engineering", sample:"Essential/important NIS2 sectors; Italy; case study at Intrapresa S.r.l.; 31 NIS2 articles (Arts. 7–37) modelled",
+      finding:"NIS2Onto gives a machine-readable OWL/SWRL representation of NIS2; compliance checks run as SPARQL queries and reasoners re-evaluate status when organisational instances change.",
       doi:"https://doi.org/10.1016/j.cose.2025.104617" },
     { title:"Toward NIS2 Compliance for Multiple Stakeholders with Security Level Evaluation Framework",
-      authors:"Seeba, M., Oja, T., Mäses, S., Murumaa, M. P., & Matulevičius, R.", year:2025,
-      venue:"Complex Systems Informatics and Modeling Quarterly", method:"TODO", sample:"TODO", finding:"TODO",
+      authors:"Seeba, M., Oja, T., Mäses, S., Murumaa, M., & Matulevičius, R.", year:2025, venue:"Complex Systems Informatics and Modeling Quarterly",
+      method:"Design Science Research", sample:"Estonia, with the State Information Authority (RIA); 284 entities (225 EU NIS2 entities, 59 Central American SMEs)",
+      finding:"F4SLE and the MASS tool map security statements to NIS2 Arts. 20–21; a periodic 'collect once and reuse' self-assessment serves entities, supervisors and benchmarking at once.",
       doi:"https://doi.org/10.7250/csimq.2025-45.07" },
     { title:"Identifying and Modeling Barriers to Compliance with the NIS2 Directive: A DEMATEL Approach",
-      authors:"Mentzelou, K., Chountalas, P. T., Kitsios, F., Magoutas, A. I., & Dasaklis, T. K.", year:2025,
-      venue:"Journal of Cybersecurity and Privacy", method:"TODO", sample:"TODO", finding:"TODO",
+      authors:"Mentzelou, K., Chountalas, P., Kitsios, F., Magoutas, A., & Dasaklis, T.", year:2025, venue:"Journal of Cybersecurity and Privacy",
+      method:"Literature review + DEMATEL", sample:"Greece; cross-sector; 42 publications (14 barriers) and a panel of 26 cybersecurity experts",
+      finding:"Lack of awareness and the evolving threat landscape are the root causal drivers of non-compliance, acting through technical complexity and financial constraints.",
       doi:"https://doi.org/10.3390/jcp5040097" },
     { title:"A Structured NIS2–ISO/IEC 27001:2022 Alignment Framework for Higher Education Institutions",
-      authors:"Iovanovici, A., & Prodan, L.", year:2026,
-      venue:"Journal of Cybersecurity and Privacy", method:"TODO", sample:"TODO", finding:"TODO",
+      authors:"Iovanovici, A., & Prodan, L.", year:2026, venue:"Journal of Cybersecurity and Privacy",
+      method:"Design Science Research", sample:"Higher education; Romania (national NIS2 transposition); single-university instantiation across 4 service domains",
+      finding:"Obligation-level NIS2–ISO 27001 crosswalk with maturity model and evidence repository; ISO 27001 certification is not a substitute for NIS2 statutory obligations.",
       doi:"https://doi.org/10.3390/jcp6050140" },
     { title:"Holistic Information Security Management and Compliance Framework",
-      authors:"Grigaliūnas, Š., Schmidt, M., Brūzgienė, R., Smyrli, P., Andreou, S., & Lopata, A.", year:2024,
-      venue:"Electronics", method:"TODO", sample:"TODO", finding:"TODO",
+      authors:"Grigaliūnas, Š., Schmidt, M., Brūzgienė, R., Smyrli, P., Andreou, S., & Lopata, A.", year:2024, venue:"Electronics",
+      method:"Framework + scenario evaluation", sample:"Higher education/research and enterprise; Lithuania, Germany, Cyprus; 5 risk scenarios",
+      finding:"Integrating operational, technical, human and physical security domains aligns controls with GDPR, NIS2, AI Act and ISO 27001 and identifies priority controls.",
       doi:"https://doi.org/10.3390/electronics13193955" },
-    { title:"Dynamic Certifications for Dynamic Standards: Leveraging ENTRUST's Real-time Conformity Certificates to Strengthen Regulatory Compliance with the GDPR, MDR, CRA and NIS2",
-      authors:"Quesada Rodriguez, A., Cardozo Sarli, A., Radócz, R., Ziegler, S., et al.", year:2026,
-      venue:"Journal of Standardisation", method:"TODO", sample:"TODO", finding:"TODO",
-      doi:"https://doi.org/10.59490/jos.2026.8348" },
-    { title:"AI in control: Rethinking cybersecurity compliance and auditing",
-      authors:"Loumachi, F. Y., Lacerda, M. J., Ouazzane, K., Adnane, A., & Adamyk, O.", year:2026,
-      venue:"Information and Software Technology", method:"TODO", sample:"TODO", finding:"TODO",
-      doi:"https://doi.org/10.1016/j.infsof.2026.108132" }
+    { title:"An architectural framework design for a standardised industrial internet of things solution",
+      authors:"Sládek, P., Maryška, M., & Doucek, P.", year:2026, venue:"Array",
+      method:"Framework + industrial case studies", sample:"Energy sector; Czech Republic/EU; 3 industrial cases in a European energy enterprise",
+      finding:"IIoT-IF links architecture decisions to procurement and change control with NIS2/CRA/SBOM compliance mappings; cut design lead time by 20% and RFP preparation by 30%.",
+      doi:"https://doi.org/10.1016/j.array.2026.100856" },
+    { title:"An AI-Enabled Cyber-Resilience Index for Industrial Control Systems: Integrating Regulatory Compliance and Geopolitical Exposure on the NATO-EU Eastern Flank",
+      authors:"Boșcoianu, M., Samburschii, V., Goga, A.-S., & Posa, M.-V.", year:2026, venue:"Systems",
+      method:"Design Science Research", sample:"ICS/OT in energy, transport, manufacturing; Romania/NATO-EU eastern flank; digital-twin simulation of 3 threat scenarios",
+      finding:"Unified Compliance Framework maps 47 atomic requirements (NIS2, DORA, CER, AI Act, CRA) to IEC 62443/ISO 27001 and evidence, with a Continuous Assurance Loop; only 68.1% of requirements are fully covered by the standards.",
+      doi:"https://doi.org/10.3390/systems14060606" }
   ],
 
   contradictions: [
-    "TODO: contradiction 1 from NotebookLM Prompt 7.2 (with author names)",
-    "TODO: contradiction 2",
-    "TODO: contradiction 3"
+    "Can NIS2 compliance be automated? Castiglione et al. (2025) argue that an OWL/SWRL ontology can automate compliance checking and absorb legislative updates, while Seeba et al. (2025) insist on keeping a human in the loop, Mentzelou et al. (2025) identify lack of awareness, not technology, as the root driver of non-compliance, and Boșcoianu et al. (2026) find 8.5% of atomic requirements not covered by any industrial standard.",
+    "Is ISO/IEC 27001 alignment enough? Grigaliūnas et al. (2024) and Iovanovici & Prodan (2026) use ISO 27001 as the management backbone, yet Iovanovici & Prodan stress that certification does not substitute for NIS2 statutory duties such as 24h/72h reporting; Boșcoianu et al. (2026) quantify full coverage at only 68.1%, and Sládek et al. (2026) argue that SBOM and OT-specific extensions are needed.",
+    "One-time vs. continuous compliance: Boșcoianu et al. (2026) reject periodic attestation as producing a 'compliance–resilience gap' and propose a continuous assurance loop, whereas Seeba et al. (2025) favour periodic 'collect once and reuse' self-assessment to limit reporting burden, and Iovanovici & Prodan (2026) argue that low-maturity entities must progress through staged maturity levels before continuous monitoring is feasible."
   ],
 
   synthesis: "TODO: paste your Paperpal-polished synthesis paragraph here.",
 
   gaps: [
-    { title:"TODO: Gap 1 title", text:"TODO: from NotebookLM Prompt 7.3" },
-    { title:"TODO: Gap 2 title", text:"TODO" },
-    { title:"TODO: Gap 3 title", text:"TODO" }
+    { title:"Change-to-evidence traceability",
+      text:"No reviewed study provides a systematic mechanism that maps organisational, IT or OT changes to the specific NIS2 requirements and evidence they affect. Ontology reasoning (Castiglione et al., 2025), validity-windowed evidence (Boșcoianu et al., 2026) and change-control checkpoints (Sládek et al., 2026) address parts of the problem, but recording changes and updating evidence remains manual (Grigaliūnas et al., 2024; Seeba et al., 2025)." },
+    { title:"Field validation in live organisations",
+      text:"Most artefacts are validated by simulation, single-institution instantiation or prototypes (Boșcoianu et al., 2026; Iovanovici & Prodan, 2026; Castiglione et al., 2025). Longitudinal evaluation in operating organisations of compliance effort, change-handling and business outcomes is missing." },
+    { title:"National context and business decision support",
+      text:"National transposition is addressed only for Estonia (Seeba et al., 2025) and Romania (Iovanovici & Prodan, 2026); no study covers Latvia. Decision models such as DEMATEL (Mentzelou et al., 2025) and AHP-weighted indices (Boșcoianu et al., 2026) rest on expert perceptions and are not calibrated against measurable business outcomes." }
   ],
 
-  // Paste Zotero's APA 7th output, one reference per array item.
+  // Replace with Zotero's APA 7th output if it differs
   bibliography: [
-    "TODO: In Zotero select the papers → right-click → Create Bibliography from Items → APA 7th → Copy to Clipboard, then paste each reference here."
+    "Boșcoianu, M., Samburschii, V., Goga, A.-S., & Posa, M.-V. (2026). An AI-enabled cyber-resilience index for industrial control systems: Integrating regulatory compliance and geopolitical exposure on the NATO-EU eastern flank. Systems, 14(6), 606. https://doi.org/10.3390/systems14060606",
+    "Castiglione, G., Santamaria, D., Bella, G., Brisindi, L., & Puccia, G. (2025). Guiding cybersecurity compliance: An ontology for the NIS 2 directive. Computers & Security, 157, 104617. https://doi.org/10.1016/j.cose.2025.104617",
+    "Grigaliūnas, Š., Schmidt, M., Brūzgienė, R., Smyrli, P., Andreou, S., & Lopata, A. (2024). Holistic information security management and compliance framework. Electronics, 13(19), 3955. https://doi.org/10.3390/electronics13193955",
+    "Iovanovici, A., & Prodan, L. (2026). A structured NIS2–ISO/IEC 27001:2022 alignment framework for higher education institutions. Journal of Cybersecurity and Privacy, 6(5), 140. https://doi.org/10.3390/jcp6050140",
+    "Mentzelou, K., Chountalas, P., Kitsios, F., Magoutas, A., & Dasaklis, T. (2025). Identifying and modeling barriers to compliance with the NIS2 directive: A DEMATEL approach. Journal of Cybersecurity and Privacy, 5(4), 97. https://doi.org/10.3390/jcp5040097",
+    "Seeba, M., Oja, T., Mäses, S., Murumaa, M., & Matulevičius, R. (2025). Toward NIS2 compliance for multiple stakeholders with security level evaluation framework. Complex Systems Informatics and Modeling Quarterly, (45), 136–159. https://doi.org/10.7250/csimq.2025-45.07",
+    "Sládek, P., Maryška, M., & Doucek, P. (2026). An architectural framework design for a standardised industrial internet of things solution. Array, 30, 100856. https://doi.org/10.1016/j.array.2026.100856"
   ]
 };
 </script>
@@ -114,6 +141,11 @@ const DATA = {
     <div class="lg:col-span-2 bg-indigo-600 text-white rounded-xl p-6 shadow">
       <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Research question</p>
       <p class="mt-3 text-lg leading-snug" id="rq"></p>
+      <div class="mt-5 pt-4 border-t border-indigo-400/50">
+        <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Consensus.app (Pro) meter</p>
+        <div class="flex h-3 rounded-full overflow-hidden mt-2 bg-indigo-800" id="consBar"></div>
+        <p class="text-sm mt-2 text-indigo-100" id="consText"></p>
+      </div>
     </div>
     <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-4" id="kpis"></div>
   </section>
@@ -132,7 +164,13 @@ const DATA = {
       <div>
         <p class="font-semibold text-slate-600">Boolean query (Scopus / WoS syntax)</p>
         <pre class="mt-1 bg-slate-900 text-emerald-300 text-xs p-4 rounded-lg whitespace-pre-wrap" id="boolean"></pre>
+        <p class="font-semibold text-slate-600 mt-4">Records excluded (PRISMA)</p>
+        <table class="w-full mt-1 text-xs"><tbody id="excl" class="divide-y divide-slate-100"></tbody></table>
       </div>
+    </div>
+    <div class="mt-5 rounded-lg bg-slate-50 border border-slate-200 p-4 text-xs text-slate-600">
+      <p class="font-semibold text-slate-700">Workflow notes</p>
+      <ul class="list-disc pl-5 mt-1 space-y-1" id="notes"></ul>
     </div>
   </section>
 
@@ -222,7 +260,7 @@ const P = DATA.prisma;
 const kpi = [
   ["Records identified", P.identified, "OpenAlex export"],
   ["After deduplication", P.afterDedup, "Zotero merge"],
-  ["Screened", P.screened, "Elicit"],
+  ["Eligible after screening", P.screened, "Exclusion criteria"],
   ["Full texts analysed", P.fullText, "NotebookLM"]
 ];
 $("kpis").innerHTML = kpi.map(([l,v,s],i) => `
@@ -243,7 +281,7 @@ new Chart($("funnelChart"), {
   options:{ indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,grid:{color:"#f1f5f9"}},y:{grid:{display:false}}} }
 });
 if (fv.some(v => v === null)) $("funnelNote").textContent = "Some PRISMA counts are not filled in yet.";
-else $("funnelNote").textContent = `Excluded: ${P.identified-P.afterDedup} duplicates, ${P.screened-P.fullText} at screening/eligibility.`;
+else $("funnelNote").textContent = `Removed: ${P.identified-P.afterDedup} duplicates, ${P.afterDedup-P.screened} by exclusion criteria, ${P.screened-P.fullText} at title/abstract screening.`;
 
 // Year chart
 const years = [...new Set(DATA.papers.map(p=>p.year))].sort();
@@ -283,6 +321,14 @@ function render() {
 }
 ["q","fYear","fMethod"].forEach(id => $(id).addEventListener("input", render));
 render();
+
+// Consensus, exclusions, notes
+const K = DATA.consensus;
+$("consBar").innerHTML = [["yes",C.emerald],["possibly","#fbbf24"],["mixed","#94a3b8"],["no","#ef4444"]]
+  .map(([k,c]) => K[k] ? `<div style="width:${K[k]}%;background:${c}"></div>` : "").join("");
+$("consText").textContent = `Yes ${K.yes}% · Possibly ${K.possibly}% · Mixed ${K.mixed}% · No ${K.no}%`;
+$("excl").innerHTML = DATA.exclusions.map(([r,n]) => `<tr><td class="py-1 pr-2">${esc(r)}</td><td class="py-1 text-right font-semibold">−${n}</td></tr>`).join("");
+$("notes").innerHTML = DATA.methodNotes.map(n => `<li>${esc(n)}</li>`).join("");
 
 // Synthesis, contradictions, gaps, bibliography
 $("synthesis").innerHTML = fmt(DATA.synthesis);
