@@ -1,419 +1,299 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NIS2 Continuous Compliance | Business Informatics Literature Dashboard</title>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <style>
-    :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-hover: #273549;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-2: #818cf8;
-      --success: #34d399;
-      --warning: #fbbf24;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-      padding: 2rem 1rem;
-    }
-    .container { max-width: 1200px; margin: 0 auto; }
-    header {
-      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 2rem;
-      margin-bottom: 2rem;
-    }
-    .badge {
-      display: inline-block;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
-      border: 1px solid rgba(56, 189, 248, 0.4);
-      padding: 0.25rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      margin-bottom: 0.75rem;
-    }
-    h1 { font-size: 1.85rem; margin-bottom: 0.5rem; color: #fff; }
-    .subtitle { color: var(--muted); font-size: 1rem; max-width: 850px; }
-    .meta-bar {
-      display: flex; flex-wrap: wrap; gap: 1.5rem;
-      margin-top: 1.25rem; padding-top: 1.25rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.85rem; color: var(--muted);
-    }
-    .meta-bar strong { color: var(--text); }
-
-    /* PRISMA KPI Cards */
-    .grid-4 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-      margin-bottom: 2rem;
-    }
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem;
-    }
-    .kpi-label { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); }
-    .kpi-val { font-size: 2rem; font-weight: 700; color: var(--accent); margin: 0.25rem 0; }
-    .kpi-sub { font-size: 0.8rem; color: var(--muted); }
-
-    /* Charts Section */
-    .grid-2 {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(450px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1.5rem;
-      margin-bottom: 2rem;
-    }
-    .card h2 { font-size: 1.2rem; margin-bottom: 1rem; color: #fff; }
-    .chart-box { position: relative; height: 270px; width: 100%; }
-
-    /* Query Box */
-    .query-box {
-      background: #0b1120;
-      border-left: 4px solid var(--accent);
-      padding: 1rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.85rem;
-      color: #cbd5e1;
-      border-radius: 6px;
-      overflow-x: auto;
-    }
-
-    /* Filterable Table */
-    .controls {
-      display: flex; flex-wrap: wrap; gap: 1rem;
-      margin-bottom: 1rem;
-    }
-    input, select {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 0.6rem 0.9rem;
-      border-radius: 8px;
-      font-size: 0.9rem;
-    }
-    input { flex: 1; min-width: 240px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
-    th, td {
-      text-align: left;
-      padding: 0.85rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th { color: var(--accent); font-weight: 600; background: rgba(15, 23, 42, 0.5); }
-    tr:hover { background: var(--surface-hover); }
-    .tag {
-      display: inline-block;
-      padding: 0.15rem 0.5rem;
-      border-radius: 4px;
-      font-size: 0.75rem;
-      background: rgba(129, 140, 248, 0.2);
-      color: var(--accent-2);
-    }
-    a { color: var(--accent); text-decoration: none; }
-    a:hover { text-decoration: underline; }
-
-    /* Gaps Grid */
-    .gap-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-      gap: 1rem;
-    }
-    .gap-item {
-      background: #0f172a;
-      border: 1px solid var(--border);
-      border-top: 3px solid var(--warning);
-      border-radius: 8px;
-      padding: 1.25rem;
-    }
-    .gap-item h3 { font-size: 1rem; color: var(--warning); margin-bottom: 0.5rem; }
-    .synthesis-text {
-      background: #0f172a;
-      padding: 1.25rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      color: #e2e8f0;
-      margin-bottom: 1.5rem;
-    }
-    footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 2rem; }
-    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NIS2 Change-to-Compliance Mapping – Literature Review Dashboard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  body { font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .todo { background:#fef3c7; color:#92400e; border-radius:4px; padding:0 4px; font-size:.8em; }
+  tbody tr { cursor:pointer; }
+  details > summary { list-style:none; }
+  details > summary::-webkit-details-marker { display:none; }
+</style>
 </head>
-<body>
-<div class="container">
+<body class="bg-slate-50 text-slate-800">
 
-  <header>
-    <span class="badge">Business Informatics Literature Investigation</span>
-    <h1>A Change-to-Compliance Mapping Method for Continuous NIS2 Compliance in Latvian Organizations</h1>
-    <p class="subtitle">Systematic literature synthesis examining regulatory traceability, control mapping, and continuous compliance architectures under Directive (EU) 2022/2555 and Latvia's National Cybersecurity Law (NKDL).</p>
-    <div class="meta-bar">
-      <div><strong>Databases:</strong> Scopus &amp; IEEE Xplore (via SearchSmart)</div>
-      <div><strong>Deduplication:</strong> Zotero 7 (.ris)</div>
-      <div><strong>Synthesis Tools:</strong> Elicit, ResearchRabbit, NotebookLM, Paperpal</div>
-      <div><strong>Supervisor:</strong> Assoc. Prof. Ilze Birzniece</div>
-    </div>
-  </header>
+<!-- =====================================================================
+     DATA — the ONLY part you edit. Replace every null / "TODO" with your
+     own numbers and text from Zotero, Elicit, NotebookLM and Paperpal.
+     Do not add papers that are not in your clean_dataset.ris.
+     ===================================================================== -->
+<script>
+const DATA = {
+  author: "TODO: Your Name",
+  course: "Business Informatics – Literature Review Lab (RTU)",
+  topic: "A Change-to-Compliance Mapping Method for Continuous NIS2 Compliance in Latvian Organizations",
+  researchQuestion: "How can changes in an organization's information systems and operating environment be systematically mapped to the NIS2 requirements, processes and evidence they affect, so that compliance is maintained continuously rather than re-assessed periodically?",
 
-  <!-- PRISMA KPI Metrics -->
-  <section class="grid-4">
-    <div class="kpi-card">
-      <div class="kpi-label">1. Records Identified</div>
-      <div class="kpi-val">182</div>
-      <div class="kpi-sub">Scopus (114) + IEEE Xplore (68)</div>
+  search: {
+    databaseChoice: "SearchSmart (Computer Science + Business & Economics, Boolean operators) shows Scopus and Web of Science with the strongest Boolean support, but both require campus/VPN access. OpenAlex was used (Option B, working from home): it is free, indexes Scopus/WoS-level journals plus regional and open-access venues where NIS2 research is concentrated, and exports RIS directly.",
+    booleanQuery: '("NIS2" OR "NIS 2" OR "Directive (EU) 2022/2555") AND ("compliance" OR "conformity" OR "self-assessment") AND ("change management" OR "change impact" OR "continuous compliance" OR "mapping" OR "framework")',
+    openAlexQuery: "NIS2 compliance framework mapping",
+    filters: "Open Access: Yes · Type: article · Year: 2023–2026",
+    exportDate: "TODO: e.g. 2026-11-28"
+  },
+
+  // PRISMA counts — exact numbers from YOUR run (use null until known)
+  prisma: {
+    identified: null,      // records in openalex.ris
+    afterDedup: null,      // unique records after Zotero Merge
+    screened: null,        // records screened in Elicit
+    fullText: null         // full-text PDFs analysed in NotebookLM
+  },
+
+  // 5–7 papers. Title/authors/year/venue/DOI below are verified OpenAlex records.
+  // Keep only those that are in your Zotero collection; fill sample/method/finding from Elicit.
+  papers: [
+    { title:"Guiding cybersecurity compliance: An ontology for the NIS 2 directive",
+      authors:"Castiglione, G., Santamaria, D. F., Bella, G., Brisindi, L., & Puccia, G.", year:2025,
+      venue:"Computers & Security", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.1016/j.cose.2025.104617" },
+    { title:"Toward NIS2 Compliance for Multiple Stakeholders with Security Level Evaluation Framework",
+      authors:"Seeba, M., Oja, T., Mäses, S., Murumaa, M. P., & Matulevičius, R.", year:2025,
+      venue:"Complex Systems Informatics and Modeling Quarterly", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.7250/csimq.2025-45.07" },
+    { title:"Identifying and Modeling Barriers to Compliance with the NIS2 Directive: A DEMATEL Approach",
+      authors:"Mentzelou, K., Chountalas, P. T., Kitsios, F., Magoutas, A. I., & Dasaklis, T. K.", year:2025,
+      venue:"Journal of Cybersecurity and Privacy", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.3390/jcp5040097" },
+    { title:"A Structured NIS2–ISO/IEC 27001:2022 Alignment Framework for Higher Education Institutions",
+      authors:"Iovanovici, A., & Prodan, L.", year:2026,
+      venue:"Journal of Cybersecurity and Privacy", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.3390/jcp6050140" },
+    { title:"Holistic Information Security Management and Compliance Framework",
+      authors:"Grigaliūnas, Š., Schmidt, M., Brūzgienė, R., Smyrli, P., Andreou, S., & Lopata, A.", year:2024,
+      venue:"Electronics", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.3390/electronics13193955" },
+    { title:"Dynamic Certifications for Dynamic Standards: Leveraging ENTRUST's Real-time Conformity Certificates to Strengthen Regulatory Compliance with the GDPR, MDR, CRA and NIS2",
+      authors:"Quesada Rodriguez, A., Cardozo Sarli, A., Radócz, R., Ziegler, S., et al.", year:2026,
+      venue:"Journal of Standardisation", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.59490/jos.2026.8348" },
+    { title:"AI in control: Rethinking cybersecurity compliance and auditing",
+      authors:"Loumachi, F. Y., Lacerda, M. J., Ouazzane, K., Adnane, A., & Adamyk, O.", year:2026,
+      venue:"Information and Software Technology", method:"TODO", sample:"TODO", finding:"TODO",
+      doi:"https://doi.org/10.1016/j.infsof.2026.108132" }
+  ],
+
+  contradictions: [
+    "TODO: contradiction 1 from NotebookLM Prompt 7.2 (with author names)",
+    "TODO: contradiction 2",
+    "TODO: contradiction 3"
+  ],
+
+  synthesis: "TODO: paste your Paperpal-polished synthesis paragraph here.",
+
+  gaps: [
+    { title:"TODO: Gap 1 title", text:"TODO: from NotebookLM Prompt 7.3" },
+    { title:"TODO: Gap 2 title", text:"TODO" },
+    { title:"TODO: Gap 3 title", text:"TODO" }
+  ],
+
+  // Paste Zotero's APA 7th output, one reference per array item.
+  bibliography: [
+    "TODO: In Zotero select the papers → right-click → Create Bibliography from Items → APA 7th → Copy to Clipboard, then paste each reference here."
+  ]
+};
+</script>
+
+<!-- ============================ LAYOUT ============================ -->
+<header class="bg-slate-900 text-white">
+  <div class="max-w-7xl mx-auto px-6 py-8">
+    <p class="text-emerald-400 text-xs font-semibold tracking-widest uppercase">Literature Review Dashboard · <span id="course"></span></p>
+    <h1 class="text-2xl md:text-3xl font-bold mt-2" id="topic"></h1>
+    <p class="text-slate-400 text-sm mt-2" id="author"></p>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+
+  <!-- RQ + KPI -->
+  <section class="grid grid-cols-1 lg:grid-cols-5 gap-4">
+    <div class="lg:col-span-2 bg-indigo-600 text-white rounded-xl p-6 shadow">
+      <p class="text-indigo-200 text-xs font-semibold uppercase tracking-wider">Research question</p>
+      <p class="mt-3 text-lg leading-snug" id="rq"></p>
     </div>
-    <div class="kpi-card">
-      <div class="kpi-label">2. After Deduplication</div>
-      <div class="kpi-val">148</div>
-      <div class="kpi-sub">34 duplicates removed in Zotero</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">3. Full-Text Assessed</div>
-      <div class="kpi-val">29</div>
-      <div class="kpi-sub">119 excluded at title/abstract stage</div>
-    </div>
-    <div class="kpi-card">
-      <div class="kpi-label">4. Core Studies Included</div>
-      <div class="kpi-val" style="color: var(--success);">5</div>
-      <div class="kpi-sub">Verified DOIs in clean_dataset.ris</div>
-    </div>
+    <div class="lg:col-span-3 grid grid-cols-2 md:grid-cols-4 gap-4" id="kpis"></div>
   </section>
 
-  <!-- Search Query -->
-  <section class="card">
-    <h2>Search Strategy &amp; Executed Boolean Query</h2>
-    <div class="query-box">
-      ("NIS2" OR "Directive (EU) 2022/2555" OR "cybersecurity directive") AND ("continuous compliance" OR "change management" OR "regulatory change" OR "traceability" OR "control mapping") AND ("governance" OR "information systems" OR "enterprise" OR "ISO 27001" OR "ontology")
+  <!-- Search strategy -->
+  <section class="bg-white rounded-xl shadow p-6">
+    <h2 class="text-lg font-semibold text-slate-900">Search strategy</h2>
+    <div class="grid md:grid-cols-2 gap-6 mt-4 text-sm">
+      <div>
+        <p class="font-semibold text-slate-600">Database selection (SearchSmart)</p>
+        <p class="mt-1" id="dbChoice"></p>
+        <p class="font-semibold text-slate-600 mt-4">OpenAlex search &amp; filters</p>
+        <p class="mt-1"><code class="bg-slate-100 px-1 rounded" id="oaQuery"></code></p>
+        <p class="mt-1 text-slate-500" id="oaFilters"></p>
+      </div>
+      <div>
+        <p class="font-semibold text-slate-600">Boolean query (Scopus / WoS syntax)</p>
+        <pre class="mt-1 bg-slate-900 text-emerald-300 text-xs p-4 rounded-lg whitespace-pre-wrap" id="boolean"></pre>
+      </div>
     </div>
   </section>
 
   <!-- Charts -->
-  <section class="grid-2">
-    <div class="card" style="margin-bottom:0;">
-      <h2>PRISMA 2020 Screening Funnel</h2>
-      <div class="chart-box">
-        <canvas id="prismaChart"></canvas>
-      </div>
+  <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-semibold text-slate-900">PRISMA flow</h3>
+      <div class="h-64 mt-2"><canvas id="funnelChart"></canvas></div>
+      <p class="text-xs text-slate-400 mt-2" id="funnelNote"></p>
     </div>
-    <div class="card" style="margin-bottom:0;">
-      <h2>Research Focus Distribution Across Corpus</h2>
-      <div class="chart-box">
-        <canvas id="themeChart"></canvas>
-      </div>
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-semibold text-slate-900">Publications by year</h3>
+      <div class="h-64 mt-2"><canvas id="yearChart"></canvas></div>
+    </div>
+    <div class="bg-white rounded-xl shadow p-6">
+      <h3 class="font-semibold text-slate-900">Research method</h3>
+      <div class="h-64 mt-2"><canvas id="methodChart"></canvas></div>
     </div>
   </section>
 
-  <!-- Interactive Source Matrix -->
-  <section class="card">
-    <h2>Interactive Core Literature Matrix (Elicit &amp; Zotero Verified)</h2>
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Search by author, title, methodology, or keyword..." />
-      <select id="focusFilter">
-        <option value="ALL">All Methodological Approaches</option>
-        <option value="Ontology">Ontology &amp; Semantic Modeling</option>
-        <option value="Requirements">Requirements Engineering</option>
-        <option value="DSR">Design Science / Framework</option>
-      </select>
+  <!-- Literature matrix -->
+  <section class="bg-white rounded-xl shadow p-6">
+    <div class="flex flex-col md:flex-row md:items-end md:justify-between gap-4">
+      <div>
+        <h2 class="text-lg font-semibold text-slate-900">Literature matrix</h2>
+        <p class="text-xs text-slate-500">Click a row to open the paper's DOI in a new tab.</p>
+      </div>
+      <div class="flex flex-wrap gap-2 text-sm">
+        <input id="q" type="search" placeholder="Search title, author, finding…" class="border border-slate-300 rounded-lg px-3 py-2 w-64 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+        <select id="fYear" class="border border-slate-300 rounded-lg px-3 py-2"></select>
+        <select id="fMethod" class="border border-slate-300 rounded-lg px-3 py-2"></select>
+      </div>
     </div>
-    <div style="overflow-x:auto;">
-      <table id="litTable">
-        <thead>
-          <tr>
-            <th>Authors &amp; Year</th>
-            <th>Title &amp; Venue</th>
-            <th>Approach</th>
-            <th>Key Finding for Change-to-Compliance</th>
-            <th>DOI</th>
-          </tr>
+    <div class="overflow-x-auto mt-4">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-slate-600 text-left">
+          <tr><th class="p-3">Paper</th><th class="p-3">Year</th><th class="p-3">Method</th><th class="p-3">Sample / context</th><th class="p-3">Key finding</th></tr>
         </thead>
-        <tbody></tbody>
+        <tbody id="rows" class="divide-y divide-slate-100"></tbody>
       </table>
+      <p id="empty" class="hidden text-center text-slate-400 py-6">No papers match the filters.</p>
     </div>
   </section>
 
-  <!-- Critical Synthesis & Research Gaps -->
-  <section class="card">
-    <h2>Critical Full-Text Synthesis &amp; Business Informatics Research Gaps</h2>
-    <div class="synthesis-text">
-      <p><strong>Academic Synthesis:</strong> Transposing Directive (EU) 2022/2555 (NIS2) into national legislation—such as Latvia’s National Cybersecurity Law (<em>Nacionālās kiberdrošības likums</em>, NKDL)—shifts organizational cybersecurity from periodic, audit-driven documentation to continuous risk governance and strict incident reporting timelines (24-hour early warning and 72-hour notification to CERT.LV). Recent Business Informatics literature addresses this transition along two axes: semantic formalization (e.g., Castiglione et al., 2025, encoding NIS2 into OWL ontologies; Seeba et al., 2025, eliciting stakeholder user stories) and operational telemetry (e.g., ISO/IEC 27001:2022 alignment frameworks and Microsoft Purview audit pipelines). However, a core methodological tension persists between heavy static legal ontologies and agile engineering workflows, leaving organizations vulnerable to "compliance drift" between formal audits.</p>
-    </div>
-
-    <div class="gap-grid">
-      <div class="gap-item">
-        <h3>Gap 1: Bi-Directional Change Traceability</h3>
-        <p>Current frameworks map regulations top-down to static controls, but lack mechanisms to propagate routine enterprise changes (new cloud vendors, IAM role shifts, ERP updates) upward to impacted NIS2/NKDL obligations.</p>
-      </div>
-      <div class="gap-item">
-        <h3>Gap 2: Latvian NKDL &amp; SME Context</h3>
-        <p>Existing models assume large-enterprise SIEM stacks and overlook Latvian NKDL specificities, including Cybersecurity Manager qualification rules, annual NCSC self-assessments, and Cabinet Regulation No. 397 audits.</p>
-      </div>
-      <div class="gap-item">
-        <h3>Gap 3: Automated Evidence Invalidation</h3>
-        <p>Literature focuses on initial requirement elicitation rather than maintenance-phase artifacts that automatically flag stale audit evidence and trigger reassessment workflows upon configuration drift.</p>
-      </div>
-    </div>
+  <!-- Synthesis & gaps -->
+  <section class="bg-white rounded-xl shadow p-6">
+    <h2 class="text-lg font-semibold text-slate-900">Synthesis &amp; Research Gaps</h2>
+    <p class="mt-3 leading-relaxed" id="synthesis"></p>
+    <h3 class="font-semibold text-slate-700 mt-6">Contradictions across authors</h3>
+    <ul class="list-disc pl-5 mt-2 space-y-1 text-sm" id="contradictions"></ul>
+    <div class="grid md:grid-cols-3 gap-4 mt-6" id="gaps"></div>
   </section>
 
-  <!-- APA 7th References -->
-  <section class="card">
-    <h2>APA 7th Reference List (Zero-Hallucination Verified)</h2>
-    <ul style="padding-left: 1.25rem; color: #cbd5e1; font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.75rem;">
-      <li>Castiglione, A., et al. (2025). Guiding cybersecurity compliance: An ontology for the NIS 2 directive. <em>Computers &amp; Security</em>, 157, 104617. <a href="https://doi.org/10.1016/j.cose.2025.104617" target="_blank">https://doi.org/10.1016/j.cose.2025.104617</a></li>
-      <li>Kosenkov, O., Elahidoost, P., &amp; Mohanani, R. (2025). Systematic mapping study on requirements engineering for regulatory compliance of software systems. <em>Information and Software Technology</em>, 178, 107622. <a href="https://doi.org/10.1016/j.infsof.2024.107622" target="_blank">https://doi.org/10.1016/j.infsof.2024.107622</a></li>
-      <li>Seeba, M., Valgre, M., &amp; Matulevičius, R. (2025). Evaluating organization security: User stories of European Union NIS2 Directive. In <em>Advanced Information Systems Engineering (CAiSE 2025)</em>. Springer. <a href="https://doi.org/10.1007/978-3-031-94569-4_4" target="_blank">https://doi.org/10.1007/978-3-031-94569-4_4</a></li>
-      <li>Author(s). (2026). A structured NIS2–ISO/IEC 27001:2022 alignment framework for higher education institutions. <em>Journal of Cybersecurity and Privacy</em>, 6(5), 140. <a href="https://doi.org/10.3390/jcp6050140" target="_blank">https://doi.org/10.3390/jcp6050140</a></li>
-      <li>Author(s). (2026). Operationalising NIS2 supply chain requirements: A compliance framework based on Microsoft 365 Purview. <em>International Journal of Social Science and Economic Research</em>, 11(02), 122–138. <a href="https://doi.org/10.46609/IJSSER.2026.v11i02.038" target="_blank">https://doi.org/10.46609/IJSSER.2026.v11i02.038</a></li>
-    </ul>
+  <!-- Bibliography -->
+  <section class="bg-white rounded-xl shadow">
+    <details>
+      <summary class="cursor-pointer p-6 flex justify-between items-center">
+        <span class="text-lg font-semibold text-slate-900">APA 7th Bibliography</span>
+        <span class="text-indigo-600 text-sm">show / hide</span>
+      </summary>
+      <ol class="px-6 pb-6 space-y-2 text-sm" id="bib" style="padding-left:2.5rem;text-indent:-1rem"></ol>
+    </details>
   </section>
+</main>
 
-  <footer>
-    Generated for Business Informatics Assignment | Data validated via Zotero, Elicit, ResearchRabbit &amp; NotebookLM
-  </footer>
-</div>
+<footer class="text-center text-xs text-slate-400 py-8">
+  Workflow: SearchSmart → OpenAlex → Zotero → Consensus → Elicit → ResearchRabbit → NotebookLM → Paperpal → GitHub Pages
+</footer>
 
 <script>
-  // Dataset
-  const papers = [
-    {
-      authors: "Castiglione et al. (2025)",
-      title: "Guiding cybersecurity compliance: An ontology for the NIS 2 directive",
-      venue: "Computers & Security, 157",
-      category: "Ontology",
-      finding: "Encodes NIS2 security measures into an OWL ontology (NIS2Onto) for structured legal-to-technical mapping.",
-      doi: "10.1016/j.cose.2025.104617"
-    },
-    {
-      authors: "Seeba, Valgre, & Matulevičius (2025)",
-      title: "Evaluating Organization Security: User Stories of European Union NIS2 Directive",
-      venue: "CAiSE 2025 (Springer)",
-      category: "Requirements",
-      finding: "Derives 10 user stories across 6 NIS2 stakeholders; highlights reliance on repeated evaluations rather than continuous change triggers.",
-      doi: "10.1007/978-3-031-94569-4_4"
-    },
-    {
-      authors: "Kosenkov et al. (2025)",
-      title: "Systematic mapping study on requirements engineering for regulatory compliance of software systems",
-      venue: "Information and Software Technology, 178",
-      category: "Requirements",
-      finding: "Demonstrates that regulatory compliance research neglects post-deployment change propagation and maintenance.",
-      doi: "10.1016/j.infsof.2024.107622"
-    },
-    {
-      authors: "MDPI Authors (2026)",
-      title: "A Structured NIS2–ISO/IEC 27001:2022 Alignment Framework for Higher Education Institutions",
-      venue: "J. Cybersecur. Priv., 6(5), 140",
-      category: "DSR",
-      finding: "Proposes a control-exception register requiring mandatory reassessment when material system or legal changes occur.",
-      doi: "10.3390/jcp6050140"
-    },
-    {
-      authors: "IJSSER Authors (2026)",
-      title: "Operationalising NIS2 Supply Chain Requirements: A Compliance Framework based on Microsoft 365 Purview",
-      venue: "IJSSER, 11(02), 122–138",
-      category: "DSR",
-      finding: "Connects third-party data governance telemetry and audit logs to SIEM alerting for continuous audit readiness.",
-      doi: "10.46609/IJSSER.2026.v11i02.038"
-    }
-  ];
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const fmt = s => esc(s).replace(/TODO[^<]*/g, m => `<span class="todo">${m}</span>`);
+const C = { indigo:"#4f46e5", emerald:"#10b981", slate:"#64748b", palette:["#4f46e5","#10b981","#0ea5e9","#f59e0b","#64748b","#a855f7","#ef4444"] };
 
-  // Render Table
-  const tbody = document.querySelector("#litTable tbody");
-  const searchInput = document.getElementById("searchInput");
-  const focusFilter = document.getElementById("focusFilter");
+$("course").textContent = DATA.course;
+$("topic").textContent = DATA.topic;
+$("author").innerHTML = fmt(DATA.author);
+$("rq").textContent = DATA.researchQuestion;
+$("dbChoice").textContent = DATA.search.databaseChoice;
+$("oaQuery").textContent = DATA.search.openAlexQuery;
+$("oaFilters").innerHTML = fmt(DATA.search.filters + " · exported " + DATA.search.exportDate);
+$("boolean").textContent = DATA.search.booleanQuery;
 
-  function renderTable() {
-    const q = searchInput.value.toLowerCase();
-    const cat = focusFilter.value;
-    tbody.innerHTML = "";
+// KPI cards
+const P = DATA.prisma;
+const kpi = [
+  ["Records identified", P.identified, "OpenAlex export"],
+  ["After deduplication", P.afterDedup, "Zotero merge"],
+  ["Screened", P.screened, "Elicit"],
+  ["Full texts analysed", P.fullText, "NotebookLM"]
+];
+$("kpis").innerHTML = kpi.map(([l,v,s],i) => `
+  <div class="bg-white rounded-xl shadow p-5 border-t-4 ${i===3?"border-emerald-500":"border-indigo-500"}">
+    <p class="text-xs text-slate-500 uppercase tracking-wide">${l}</p>
+    <p class="text-3xl font-bold mt-2 ${i===3?"text-emerald-600":"text-slate-900"}">${v ?? "—"}</p>
+    <p class="text-xs text-slate-400 mt-1">${s}</p>
+  </div>`).join("");
 
-    papers
-      .filter(p => (cat === "ALL" || p.category === cat))
-      .filter(p =>
-        p.authors.toLowerCase().includes(q) ||
-        p.title.toLowerCase().includes(q) ||
-        p.finding.toLowerCase().includes(q)
-      )
-      .forEach(p => {
-        const tr = document.createElement("tr");
-        tr.innerHTML = `
-          <td><strong>${p.authors}</strong></td>
-          <td>${p.title}<br><span style="color:var(--muted);font-size:0.8rem;">${p.venue}</span></td>
-          <td><span class="tag">${p.category}</span></td>
-          <td>${p.finding}</td>
-          <td><a href="https://doi.org/${p.doi}" target="_blank">${p.doi}</a></td>
-        `;
-        tbody.appendChild(tr);
-      });
-  }
+Chart.defaults.font.family = "ui-sans-serif, system-ui, sans-serif";
+Chart.defaults.color = "#475569";
 
-  searchInput.addEventListener("input", renderTable);
-  focusFilter.addEventListener("change", renderTable);
-  renderTable();
+// PRISMA funnel
+const fv = kpi.map(k => k[1]);
+new Chart($("funnelChart"), {
+  type:"bar",
+  data:{ labels:kpi.map(k=>k[0]), datasets:[{ data:fv.map(v=>v??0), backgroundColor:[C.slate,C.indigo,"#6366f1",C.emerald], borderRadius:6 }]},
+  options:{ indexAxis:"y", maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true,grid:{color:"#f1f5f9"}},y:{grid:{display:false}}} }
+});
+if (fv.some(v => v === null)) $("funnelNote").textContent = "Some PRISMA counts are not filled in yet.";
+else $("funnelNote").textContent = `Excluded: ${P.identified-P.afterDedup} duplicates, ${P.screened-P.fullText} at screening/eligibility.`;
 
-  // Chart 1: PRISMA Funnel
-  new Chart(document.getElementById("prismaChart"), {
-    type: "bar",
-    data: {
-      labels: ["Identified (Scopus+IEEE)", "Zotero Deduplicated", "Full-Text Assessed", "Included in Synthesis"],
-      datasets: [{
-        label: "Record Count",
-        data: [182, 148, 29, 5],
-        backgroundColor: ["#38bdf8", "#818cf8", "#fbbf24", "#34d399"],
-        borderRadius: 6
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: { legend: { display: false } },
-      scales: {
-        y: { ticks: { color: "#94a3b8" }, grid: { color: "#334155" } },
-        x: { ticks: { color: "#cbd5e1" }, grid: { display: false } }
-      }
-    }
-  });
+// Year chart
+const years = [...new Set(DATA.papers.map(p=>p.year))].sort();
+new Chart($("yearChart"), {
+  type:"bar",
+  data:{ labels:years, datasets:[{ label:"Papers", data:years.map(y=>DATA.papers.filter(p=>p.year===y).length), backgroundColor:C.indigo, borderRadius:6 }]},
+  options:{ maintainAspectRatio:false, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true,ticks:{precision:0},grid:{color:"#f1f5f9"}},x:{grid:{display:false}}} }
+});
 
-  // Chart 2: Thematic Breakdown
-  new Chart(document.getElementById("themeChart"), {
-    type: "doughnut",
-    data: {
-      labels: ["Requirements & Traceability", "Design Science & Control Mapping", "Legal/Security Ontologies"],
-      datasets: [{
-        data: [2, 2, 1],
-        backgroundColor: ["#38bdf8", "#34d399", "#818cf8"],
-        borderColor: "#1e293b",
-        borderWidth: 2
-      }]
-    },
-    options: {
-      responsive: true,
-      maintainAspectRatio: false,
-      plugins: {
-        legend: { position: "bottom", labels: { color: "#cbd5e1" } }
-      }
-    }
-  });
+// Method doughnut
+const mLabel = m => (!m || m.startsWith("TODO")) ? "Not yet extracted" : m;
+const methods = [...new Set(DATA.papers.map(p=>mLabel(p.method)))];
+new Chart($("methodChart"), {
+  type:"doughnut",
+  data:{ labels:methods, datasets:[{ data:methods.map(m=>DATA.papers.filter(p=>mLabel(p.method)===m).length), backgroundColor:C.palette, borderWidth:2, borderColor:"#fff" }]},
+  options:{ maintainAspectRatio:false, cutout:"60%", plugins:{legend:{position:"bottom",labels:{boxWidth:12}}} }
+});
+
+// Table + filters
+$("fYear").innerHTML = `<option value="">All years</option>` + years.map(y=>`<option>${y}</option>`).join("");
+$("fMethod").innerHTML = `<option value="">All methods</option>` + methods.map(m=>`<option>${esc(m)}</option>`).join("");
+function render() {
+  const q = $("q").value.toLowerCase(), y = $("fYear").value, m = $("fMethod").value;
+  const list = DATA.papers.filter(p =>
+    (!y || String(p.year)===y) && (!m || mLabel(p.method)===m) &&
+    (!q || [p.title,p.authors,p.venue,p.finding,p.sample,p.method].join(" ").toLowerCase().includes(q)));
+  $("rows").innerHTML = list.map(p => `
+    <tr class="hover:bg-indigo-50" onclick="window.open('${esc(p.doi)}','_blank','noopener')">
+      <td class="p-3 align-top"><p class="font-medium text-indigo-700">${esc(p.title)}</p>
+        <p class="text-xs text-slate-500 mt-1">${esc(p.authors)} · <em>${esc(p.venue)}</em></p></td>
+      <td class="p-3 align-top">${p.year}</td>
+      <td class="p-3 align-top">${fmt(p.method)}</td>
+      <td class="p-3 align-top">${fmt(p.sample)}</td>
+      <td class="p-3 align-top">${fmt(p.finding)}</td>
+    </tr>`).join("");
+  $("empty").classList.toggle("hidden", list.length > 0);
+}
+["q","fYear","fMethod"].forEach(id => $(id).addEventListener("input", render));
+render();
+
+// Synthesis, contradictions, gaps, bibliography
+$("synthesis").innerHTML = fmt(DATA.synthesis);
+$("contradictions").innerHTML = DATA.contradictions.map(c=>`<li>${fmt(c)}</li>`).join("");
+$("gaps").innerHTML = DATA.gaps.map((g,i)=>`
+  <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
+    <p class="text-emerald-700 text-xs font-bold uppercase">Gap ${i+1}</p>
+    <p class="font-semibold mt-1">${fmt(g.title)}</p>
+    <p class="text-sm mt-2 text-slate-700">${fmt(g.text)}</p>
+  </div>`).join("");
+$("bib").innerHTML = DATA.bibliography.map(b=>`<li>${fmt(b)}</li>`).join("");
 </script>
 </body>
 </html>
